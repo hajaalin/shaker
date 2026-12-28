@@ -1,0 +1,71 @@
+{
+    "policies": {
+        "Cookies": {
+            "Behavior": "reject-tracker-and-partition-foreign",
+            "Locked": false
+        },
+        "DisableFirefoxStudies": true,
+        "DisablePocket": true,
+        "DisableTelemetry": true,
+        "EnableTrackingProtection": {
+            "Value": true,
+            "Locked": true,
+            "Cryptomining": true,
+            "Fingerprinting": true
+        },
+        "ExtensionSettings": {
+            "*": {
+                "installation_mode": "blocked"
+            },
+            "uBlock0@raymondhill.net": {
+                "installation_mode": "normal_installed",
+                "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+            }
+        },
+        "FirefoxHome": {
+            "Search": true,
+            "TopSites": false,
+            "SponsoredTopSites": false,
+            "Highlights": false,
+            "Pocket": false,
+            "SponsoredPocket": false,
+            "Snippets": false,
+            "Locked": false
+        },
+        "HardwareAcceleration": false,
+        "Homepage": {
+            "URL": "about:home",
+            "Locked": false,
+            "StartPage": "homepage"
+        },
+        "OverrideFirstRunPage": "about:home",
+        "Permissions": {
+            "Location": {
+                "BlockNewRequests": true,
+                "Locked": true
+            }
+        },
+        "SearchEngines": {
+            "Add": [
+                {
+                    "Name": "Startpage",
+                    "URLTemplate": "https://www.startpage.com/sp/search?query={searchTerms}",
+                    "Method": "GET",
+                    "IconURL": "https://www.startpage.com/sp/cdn/favicons/favicon--dark.ico",
+                    "Alias": "@startpage",
+                    "Description": "Startpage",
+                    "SuggestURLTemplate": "https://www.startpage.com/sp/search?query={searchTerms}"
+                }
+            ],
+            "Remove": [
+                "Amazon",
+                "Bing",
+                "Google",
+                "Twitter",
+                "Wikipedia",
+                "Yahoo"
+            ]
+        },
+	"TranslateEnabled": false
+    }
+}
