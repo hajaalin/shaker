@@ -1,0 +1,2 @@
+# Hashicorp packages for debian bookworm
+deb [arch=amd64 signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com bookworm main
