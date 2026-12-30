@@ -23,26 +23,9 @@
 
 {% if salt['pillar.get']('update_proxy:caching') %}
 
-{% for repo in salt['file.find']('/etc/apt/sources.list.d/', name='*list') %}
-{{ repo }}_baseurl:
-  file.replace:
-    - name: {{ repo }}
-    - pattern: 'https://'
-    - repl: 'http://HTTPS///'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
-{% endfor %}
-
 syncthing_repo:
   file.replace:
     - name: /etc/apt/sources.list.d/syncthing.list
-    - pattern: 'https://'
-    - repl: 'http://HTTPS///'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
-
-/etc/apt/sources.list:
-  file.replace:
     - pattern: 'https://'
     - repl: 'http://HTTPS///'
     - flags: [ 'IGNORECASE', 'MULTILINE' ]
