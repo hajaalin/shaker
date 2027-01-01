@@ -1,95 +1,58 @@
 # vim: set syntax=yaml ts=2 sw=2 sts=2 et :
 #
-#
-#
+# Packer and the tools needed to build and run the ARM image plugin.
+
+{% if grains['nodename'] != 'dom0' and grains['os_family']|lower == 'debian' %}
 
 {% if salt['pillar.get']('update_proxy:caching') %}
-{% set proxy = 'cacher' %}
+{% set sources = '/etc/apt/sources.list /etc/apt/sources.list.d' %}
+packer_use_cacher:
+  cmd.run:
+    - name: grep -rslZ 'https://' {{ sources }} | xargs -0 -r sed -i 's|https://|http://HTTPS///|g'
+    - onlyif: grep -rsq 'https://' {{ sources }}
 {% endif %}
 
-{% if grains['nodename'] != 'dom0' %}
-{% if grains['os_family']|lower == 'debian' %}
-{% if grains['nodename']|lower != 'host' %}
-{% if proxy  == 'cacher' %}
-{% for repo in salt['file.find']('/etc/apt/sources.list.d/', name='*list') %}
-{{ repo }}_baseurl:
-  file.replace:
-    - name: {{ repo }}
-    - pattern: 'https://'
-    - repl: 'http://HTTPS///'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
-
-{% endfor %}
-
-/etc/apt/sources.list:
-  file.replace:
-    - name: /etc/apt/sources.list
-    - pattern: 'https:'
-    - repl: 'http://HTTPS/'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
-
-{% endif %}
-
-requirements_installed:
+packer_requirements:
   pkg.installed:
     - refresh: True
     - pkgs:
       - qubes-core-agent-networking
       - qubes-core-agent-passwordless-root
+      - ca-certificates
       - e2fsprogs
       - emacs
       - git
       - golang
       - libnotify-bin
-      - lsb-release
       - qemu-user-static
       - wget
       - xz-utils
 
-/etc/apt/sources.list.d/hashicorp.list:
+packer_keyring:
   file.managed:
-    - source:
-      - salt://packer/hashicorp.list
+    - name: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+    - source: salt://packer/hashicorp.gpg
     - user: root
     - group: root
-    - makedirs: True
+    - mode: 644
 
-/etc/apt/trusted.gpg.d/hashicorp-archive-keyring.gpg:
-  file.absent
-    
-/usr/share/keyrings/hashicorp-archive-keyring.gpg:
+packer_repo:
   file.managed:
-    - source:
-      - salt://packer/hashicorp.gpg
-    - user: root
-    - group: root
-    - makedirs: True
-
-{% if proxy == 'cacher' %}
-use_cacher_packer:
-  file.replace:
     - name: /etc/apt/sources.list.d/hashicorp.list
-    - pattern: 'https:'
-    - repl: 'http://HTTPS/'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
+    - source: salt://packer/hashicorp.list
+    - template: jinja
+    - user: root
+    - group: root
+    - mode: 644
+    - require:
+      - file: packer_keyring
 
-{% endif %}
+packer_installed:
+  pkg.installed:
+    - refresh: True
+    - pkgs:
+      - packer
+    - require:
+      - file: packer_repo
 
-# latest packer doesn't work with the arm image plugin
-#packer_installed:
-#  pkg.installed:
-#    - refresh: True
-#    - pkgs:
-#      - packer: 1.10.3
-
-# remove previously installed packer
-packer:
-  pkg.removed
-
-
-{% endif %}
-{% endif %}
 {% endif %}
