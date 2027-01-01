@@ -1,0 +1,7 @@
+# Hashicorp packages for debian trixie
+{%- if salt['pillar.get']('update_proxy:caching') %}
+{%- set scheme = 'http://HTTPS///' %}
+{%- else %}
+{%- set scheme = 'https://' %}
+{%- endif %}
+deb [arch=amd64 signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] {{ scheme }}apt.releases.hashicorp.com trixie main
