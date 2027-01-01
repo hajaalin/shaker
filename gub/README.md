@@ -1,45 +1,53 @@
 # Introduction
-These files create two templates with Qubes Split Browser installed following the [ Grand Unified Browser instructions](https://forum.qubes-os.org/t/the-grand-unified-browser/15284)
-An AppVM named `bookmarks` and a DVM template name `dvm-gub` are created from the templates.
+These files set up Qubes Split Browser with Firefox, following the [Grand Unified Browser instructions](https://forum.qubes-os.org/t/the-grand-unified-browser/15284).
+Firefox runs in a disposable, and bookmarks and logins are kept in a separate qube with no network.
 
-## Template
-The templates, template-gub and template-gub-dvm, are cloned from the debian-12 template.
-If the debian-12 template is not present, it will be downloaded
-and installed - this may take some time depending on your net connection.
+| Template | Qube | Purpose |
+|---|---|---|
+| `template-gub` | `bookmarks` | Stores bookmarks and logins, starts the browser. No network |
+| `template-gub-dvm` | `dvm-gub` | Disposable template. Firefox runs in disposables based on it |
 
-## Firefox configuration
-`user.js` was downloaded from the Arkenfox repo.
-
-```
-curl -o user_128.0.js https://github.com/arkenfox/user.js/blob/128.0/user.js
-```
-
-The Firefox policy file is modified from the instructions. Now it installs the uBlock Origin browser extensions.
-`extensions.txt` shows how to add Bitwarden and KeepassXC extensions.
-
-## Template creation
-Clone the debian-12 template - note the use of `qvm.template_installed` which will install the template if it is not already present
+## Create the templates
+Both are cloned from debian-13-xfce. Change `base` in `clone.sls` to use another Debian template.
+If it isn't installed, it is downloaded first, which may take some time.
 ```
 sudo qubesctl state.apply gub.clone
 ```
 
-## Package installation
+## Install packages and configuration
 ```
-sudo qubesctl --skip-dom0 --targets=template-gub,template-gub-dvm state.apply gub.install_repo
 sudo qubesctl --skip-dom0 --targets=template-gub state.apply gub.install
 sudo qubesctl --skip-dom0 --targets=template-gub-dvm state.apply gub.install_dvm
-
 ```
-These states use `pkg.installed` to install first the qubes-contrib repo and then the split-browser and split-browser-disp packages in the templates.
-Note the use of `pillar.get` to check if a caching proxy is present, and the necessary changes to repository defintions are made using `file.replace` within a jinja command structure.
+Both include `gub.repo`, which enables the qubes-contrib repository. If a caching proxy
+is in use (`update_proxy:caching` in the pillar), repository definitions are changed to suit.
 
-## Qube creation
-`create.sls` is a standard way of creating `bookmarks` and `dvm-gub` - qvm.present is used to create the qubes.
+## Create the qubes
 ```
 sudo qubesctl state.apply gub.create
 ```
+Shut down both templates first. Then add Split Browser to the menu in the settings of `bookmarks`, on the
+Applications tab, or run `split-browser` in a terminal there.
+
+| Shortcut | Action |
+|---|---|
+| Ctrl-d | Bookmark the page |
+| Alt-b | Open bookmarks |
+| Ctrl-Shift-Enter | Log in to the page |
+| Ctrl-Shift-s | Move downloads to another qube |
+| Ctrl-Shift-u | Restart in a new disposable |
+
+Bookmarks and logins are in `~/.local/share/split-browser/` in `bookmarks`. Back it up.
+
+## How Firefox is configured
+- Policies (`policies_minimal.json`) are installed in `template-gub-dvm`.
+- Preferences (`firefox.cfg`) are installed in `template-gub` as `/etc/split-browser/prefs/50-user.js`.
+  Split Browser sends them to the disposable at startup.
+
+`extensions.txt` shows how to add the Bitwarden and KeePassXC extensions to the policies.
 
 ## Apply Firefox config and policy to other templates
+For ordinary Firefox, without Split Browser. Do not apply this to `template-gub-dvm`: it stops Split Browser from working.
 ```
 sudo qubesctl --skip-dom0 --targets=debian-13-firefox state.apply gub.add_firefox_configs
 ```

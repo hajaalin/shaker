@@ -1,13 +1,19 @@
+{% set base = 'debian-13-xfce' %}
+
 precursor:
   qvm.template_installed:
-    - name: debian-12
+    - name: {{ base }}
 
 clone_template:
   qvm.clone:
     - name: template-gub
-    - source: debian-12
+    - source: {{ base }}
+    - require:
+      - qvm: precursor
 
 clone_template_dvm:
   qvm.clone:
     - name: template-gub-dvm
-    - source: debian-12
+    - source: {{ base }}
+    - require:
+      - qvm: precursor
