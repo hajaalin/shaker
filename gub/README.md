@@ -39,7 +39,27 @@ Note the use of `pillar.get` to check if a caching proxy is present, and the nec
 sudo qubesctl state.apply gub.create
 ```
 
-## Apply Firofox config and policy to other templates
+## Apply Firefox config and policy to other templates
 ```
-sudo qubesctl --skip-dom0 --targets=debian-12-firefox state.apply gub.add_firefox_configs
+sudo qubesctl --skip-dom0 --targets=debian-13-firefox state.apply gub.add_firefox_configs
 ```
+This installs three files in `/etc/firefox`, which work for both Debian and Fedora:
+
+| File | Installed as | Purpose |
+|---|---|---|
+| `policies_minimal.json` | `policies/policies.json` | Policies: search engines, extensions |
+| `firefox.cfg` | `firefox.cfg` | Preferences from arkenfox |
+| `autoconfig.js` | `defaults/pref/autoconfig.js` | Tells Firefox to load `firefox.cfg` |
+
+Search engines listed in `SearchEngines` -> `Remove` are hidden. Names must match
+what Firefox shows, for example `Wikipedia (en)`.
+
+To update the preferences, run this in the dev qube and commit the result:
+```
+./make-firefox-cfg.sh 144.0
+```
+To change a preference, add it to `overrides.js` before running the script, for example:
+```
+pref("privacy.sanitize.sanitizeOnShutdown", false);
+```
+Check the result in Firefox at `about:policies`.
