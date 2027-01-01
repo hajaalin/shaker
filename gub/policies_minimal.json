@@ -58,12 +58,8 @@
                 }
             ],
             "Remove": [
-                "Amazon",
                 "Bing",
-                "Google",
-                "Twitter",
-                "Wikipedia",
-                "Yahoo"
+                "Google"
             ]
         },
 	"TranslateEnabled": false

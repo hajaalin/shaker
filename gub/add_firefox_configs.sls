@@ -1,72 +1,46 @@
 # vim: set syntax=yaml ts=2 sw=2 sts=2 et :
 #
-#
-#
+# Configure Firefox system-wide. /etc/firefox is read by both Debian's
+# firefox-esr and Fedora's firefox.
 
 {% if grains['nodename'] != 'dom0' %}
-{% if grains['nodename']|lower != 'host' %}
 
-{% if grains['os_family']|lower == 'debian' %}
-{% set config = '/usr/lib/firefox-esr/firefox.cfg' %}
-{% set autoconfig = '/usr/share/firefox-esr/browser/defaults/preferences/autoconfig.js' %}
-{% set policies = '/usr/lib/firefox-esr/distribution/policies.json' %}
-{% endif %}
-
-{% if grains['os_family']|lower == 'redhat' %}
-{% set config = '/usr/lib64/firefox/firefox.cfg' %}
-{% set autoconfig = '/usr/lib64/firefox/defaults/pref/autoconfig.js' %}
-{% set policies = '/usr/lib64/firefox/distribution/policies.json' %}
-{% endif %}
-
-{{ config }}:
+firefox_cfg:
   file.managed:
-    - source:
-      - salt://gub/user_128.0.js
+    - name: /etc/firefox/firefox.cfg
+    - source: salt://gub/firefox.cfg
     - user: root
     - group: root
+    - mode: 644
     - makedirs: True
 
-remove_non_prefs_lines:
-  cmd.run:
-    - name: sed -i '/user_pref/!d' {{ config }}
-
-remove_commented_prefs:
-  cmd.run:
-    - name: sed -i '/\/\/ user_pref/d' {{ config }}
-
-prepend_comment:
-  file.prepend:
-    - name: {{ config }}
-    - text: '// IMPORTANT: Start your code on the 2nd line'
-
-replace_collection_name:
-  file.replace:
-    - name: {{ config }}
-    - pattern: 'user_pref'
-    - repl: 'pref'
-
-{{ autoconfig }}:
+firefox_autoconfig:
   file.managed:
+    - name: /etc/firefox/defaults/pref/autoconfig.js
+    - source: salt://gub/autoconfig.js
     - user: root
     - group: root
+    - mode: 644
     - makedirs: True
 
-prepend_autoconfig:
-  file.prepend:
-    - name: {{ autoconfig }}
-    - text:
-        - 'pref("general.config.filename", "firefox.cfg");'
-        - 'pref("general.config.obscure_value", 0);'
-
-{{ policies }}:
+firefox_policies:
   file.managed:
-    - source:
-      - salt://gub/policies_minimal.json
+    - name: /etc/firefox/policies/policies.json
+    - source: salt://gub/policies_minimal.json
     - user: root
     - group: root
+    - mode: 644
     - makedirs: True
 
+# Files written by earlier versions of this state
+firefox_old_files:
+  file.absent:
+    - names:
+      - /usr/lib/firefox-esr/firefox.cfg
+      - /usr/share/firefox-esr/browser/defaults/preferences/autoconfig.js
+      - /usr/lib/firefox-esr/distribution/policies.json
+      - /usr/lib64/firefox/firefox.cfg
+      - /usr/lib64/firefox/defaults/pref/autoconfig.js
+      - /usr/lib64/firefox/distribution/policies.json
 
-
-{% endif %}
 {% endif %}
