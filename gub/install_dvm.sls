@@ -1,51 +1,40 @@
 # vim: set syntax=yaml ts=2 sw=2 sts=2 et :
 #
+# Template for the disposables that run Firefox.
 #
-#
+# Do not apply gub.add_firefox_configs to this template. Split Browser loads
+# its own autoconfig file, and the one in /etc/firefox would replace it.
 
-{% if salt['pillar.get']('update_proxy:caching') %}
-{% set proxy = 'cacher' %}
-{% endif %}
+{% if grains['nodename'] != 'dom0' and grains['os_family']|lower == 'debian' %}
 
-{% if grains['nodename'] != 'dom0' %}
-{% if grains['os_family']|lower == 'debian' %}
-{% if grains['nodename']|lower != 'host' %}
-{% if proxy  == 'cacher' %}
-{% for repo in salt['file.find']('/etc/apt/sources.list.d/', name='*list') %}
-{{ repo }}_baseurl:
-  file.replace:
-    - name: {{ repo }}
-    - pattern: 'https://'
-    - repl: 'http://HTTPS///'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
+include:
+  - gub.repo
 
-{% endfor %}
-
-/etc/apt/sources.list:
-  file.replace:
-    - name: /etc/apt/sources.list
-    - pattern: 'https:'
-    - repl: 'http://HTTPS/'
-    - flags: [ 'IGNORECASE', 'MULTILINE' ]
-    - backup: False
-
-{% endif %}
-
-pkg_installed:
+gub_disp_packages:
   pkg.installed:
     - refresh: True
     - pkgs:
+      - firefox-esr
       - qubes-split-browser-disp
+      - xdotool
+    - require:
+      - sls: gub.repo
 
-/usr/lib/firefox-esr/distribution/policies.json:
+# Use Firefox instead of Tor Browser
+gub_disp_use_firefox:
+  file.symlink:
+    - name: /etc/split-browser-disp/22-firefox.bash
+    - target: 22-firefox.bash.EXAMPLE
+    - require:
+      - pkg: gub_disp_packages
+
+gub_disp_policies:
   file.managed:
-    - source:
-      - salt://gub/policies_minimal.json
+    - name: /etc/firefox/policies/policies.json
+    - source: salt://gub/policies_minimal.json
     - user: root
     - group: root
+    - mode: 644
     - makedirs: True
 
-{% endif %}
-{% endif %}
 {% endif %}
